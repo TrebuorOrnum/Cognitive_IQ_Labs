@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Cognitive IQ &mdash; Assessment</title>
+<meta name="description" content="A modern, timed cognitive assessment measuring pattern recognition, logic, and verbal reasoning.">
+<meta name="theme-color" content="#0B0E14">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cognitive IQ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B0E14;
+    --surface: #131720;
+    --surface-2: #1B212C;
+    --surface-3: #232A38;
+    --line: #262D3A;
+    --text: #E7EAF0;
+    --muted: #8A93A6;
+    --faint: #565F72;
+    --accent: #7C9EFF;
+    --accent-dim: rgba(124,158,255,0.14);
+    --amber: #F5A623;
+    --teal: #34D399;
+    --rose: #F87171;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background: radial-gradient(circle at 50% -10%, #141a26 0%, #0B0E14 55%);
+    color:var(--text);
+    font-family:var(--font-body);
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    min-height:100dvh;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  }
+  .screen{display:none; flex:1; flex-direction:column;}
+  .screen.active{display:flex;}
+  h1,h2,h3{font-family:var(--font-display); margin:0; letter-spacing:-0.01em;}
+  p{margin:0;}
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* ---------- Dial (signature element) ---------- */
+  .dial-wrap{position:relative; width:220px; height:220px; margin:0 auto;}
+  .dial-wrap svg{width:100%; height:100%; overflow:visible;}
+  .dial-needle{transform-origin:110px 110px; transition: transform 1.1s cubic-bezier(.22,1,.36,1);}
+  .dial-center-label{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+  }
+  .dial-value{font-family:var(--font-display); font-weight:700; font-size:52px; line-height:1;}
+  .dial-caption{font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:6px;}
+
+  /* ---------- Welcome screen ---------- */
+  #screen-welcome{justify-content:space-between;}
+  .brand-row{display:flex; align-items:center; gap:10px; padding-top:6px;}
+  .brand-mark{width:30px;height:30px; flex:0 0 auto;}
+  .brand-name{font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);}
+
+  .hero{display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:18px;}
+  .hero-dial{width:190px;height:190px; margin-bottom:8px;}
+  .hero h1{font-size:34px; font-weight:700; margin-top:18px;}
+  .hero .sub{color:var(--muted); font-size:15px; line-height:1.55; margin-top:14px; max-width:340px;}
+
+  .facts{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    margin:22px 0 18px;
+  }
+  .fact{background:var(--surface); padding:14px 8px; text-align:center;}
+  .fact .n{font-family:var(--font-mono); font-weight:600; font-size:18px; color:var(--accent);}
+  .fact .l{font-size:10.5px; color:var(--muted); margin-top:4px; letter-spacing:.02em;}
+
+  .cta-stack{display:flex; flex-direction:column; gap:10px; padding-bottom:6px;}
+
+  button{font-family:var(--font-body); border:none; cursor:pointer;}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    height:58px; border-radius:16px; font-size:16px; font-weight:600;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--accent); color:#0B0E14;}
+  .btn-ghost{background:transparent; color:var(--muted); height:44px; font-size:14px; font-weight:500;}
+  .btn-ghost:active{color:var(--text);}
+  .btn-secondary{background:var(--surface-2); color:var(--text); border:1px solid var(--line);}
+  .btn[disabled]{opacity:.35; pointer-events:none;}
+
+  /* ---------- Test screen ---------- */
+  #screen-test{gap:0;}
+  .test-header{display:flex; align-items:center; gap:12px;}
+  .icon-btn{
+    width:38px;height:38px; border-radius:11px; background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; color:var(--muted);
+    border:1px solid var(--line); flex:0 0 auto;
+  }
+  .icon-btn:active{color:var(--text);}
+  .q-count{font-family:var(--font-mono); font-size:13px; color:var(--muted); flex:1;}
+  .timer-pill{
+    font-family:var(--font-mono); font-size:13px; font-weight:600;
+    background:var(--accent-dim); color:var(--accent);
+    padding:7px 12px; border-radius:20px; letter-spacing:.02em;
+  }
+
+  .progress-track{height:5px; background:var(--surface-2); border-radius:3px; margin-top:16px; overflow:hidden;}
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--amber), var(--accent)); border-radius:3px; transition:width .5s cubic-bezier(.22,1,.36,1); width:0%;}
+
+  .category-tag{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--amber); margin-top:32px;
+  }
+  .q-text{font-size:21px; font-weight:600; line-height:1.4; margin-top:10px; font-family:var(--font-display);}
+
+  .options{display:flex; flex-direction:column; gap:10px; margin-top:26px;}
+  .option{
+    text-align:left; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:16px; padding:16px 18px; font-size:15.5px; color:var(--text);
+    display:flex; align-items:center; gap:12px; transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .option:active{transform:scale(0.99);}
+  .option .marker{
+    width:22px; height:22px; border-radius:7px; border:1.5px solid var(--faint); flex:0 0 auto;
+    font-family:var(--font-mono); font-size:11px; display:flex; align-items:center; justify-content:center; color:var(--faint);
+  }
+  .option.selected{background:var(--accent-dim); border-color:var(--accent);}
+  .option.selected .marker{background:var(--accent); border-color:var(--accent); color:#0B0E14;}
+
+  .test-footer{margin-top:auto; padding-top:24px;}
+
+  /* ---------- Results screen ---------- */
+  .results-hero{
+    background: linear-gradient(160deg, var(--surface-2), var(--surface));
+    border:1px solid var(--line); border-radius:var(--radius); padding:30px 20px 24px; text-align:center; margin-top:8px;
+  }
+  .metrics-row{display:flex; justify-content:center; gap:36px; margin-top:20px;}
+  .metric .v{font-family:var(--font-mono); font-weight:600; font-size:19px;}
+  .metric .l{font-size:11px; color:var(--muted); margin-top:4px;}
+  .band-badge{
+    display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:11px;
+    letter-spacing:.1em; text-transform:uppercase; padding:6px 14px; border-radius:20px;
+  }
+
+  .breakdown{margin-top:22px;}
+  .breakdown-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line);}
+  .breakdown-row:last-child{border-bottom:none;}
+  .breakdown-row .cat{font-size:13px; color:var(--muted); flex:1;}
+  .breakdown-bar{flex:0 0 90px; height:5px; background:var(--surface-2); border-radius:3px; overflow:hidden;}
+  .breakdown-bar i{display:block; height:100%; background:var(--teal);}
+  .breakdown-row .frac{font-family:var(--font-mono); font-size:12px; color:var(--muted); width:32px; text-align:right;}
+
+  .section-title{font-size:16px; font-weight:700; margin-top:30px; font-family:var(--font-display);}
+  .history-list{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+  .history-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 16px;
+  }
+  .history-row .hiq{font-family:var(--font-mono); font-weight:600; font-size:15px;}
+  .history-row .hdate{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .history-row .hscore{font-family:var(--font-mono); font-size:13px; color:var(--muted);}
+  .empty-hist{color:var(--faint); font-size:13px; padding:18px 0; text-align:center;}
+
+  .results-footer{margin-top:26px; padding-bottom:6px; display:flex; flex-direction:column; gap:10px;}
+
+  /* Utility */
+  .hidden{display:none !important;}
+  ::selection{background:var(--accent); color:#0B0E14;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition-duration:0.001ms !important; animation-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ WELCOME ============ -->
+  <section id="screen-welcome" class="screen active">
+    <div class="brand-row">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7C9EFF" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#7C9EFF" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="brand-name">Cognitive IQ</span>
+    </div>
+
+    <div class="hero">
+      <div class="dial-wrap hero-dial" id="heroDial"></div>
+      <h1>Measure your&nbsp;reasoning.</h1>
+      <p class="sub">Ten calibrated puzzles across logic, pattern recognition, and verbal analogy &mdash; scored against a standard 100&nbsp;&plusmn;&nbsp;15 distribution.</p>
+
+      <div class="facts">
+        <div class="fact"><div class="n">10</div><div class="l">Questions</div></div>
+        <div class="fact"><div class="n">~3</div><div class="l">Minutes</div></div>
+        <div class="fact"><div class="n">5</div><div class="l">Domains</div></div>
+      </div>
+    </div>
+
+    <div class="cta-stack">
+      <button class="btn btn-primary" id="btnResume" style="display:none;">Resume assessment</button>
+      <button class="btn btn-primary" id="btnStart">Begin assessment</button>
+      <button class="btn btn-ghost hidden" id="btnStartNew">Start a new one instead</button>
+    </div>
+  </section>
+
+  <!-- ============ TEST ============ -->
+  <section id="screen-test" class="screen">
+    <div class="test-header">
+      <button class="icon-btn" id="btnPause" aria-label="Pause and exit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="q-count" id="qCount">Question 1/10</div>
+      <div class="timer-pill" id="timerPill">00:00</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="category-tag" id="catTag">Mathematical Logic</div>
+    <div class="q-text" id="qText">&nbsp;</div>
+
+    <div class="options" id="optionsList"></div>
+
+    <div class="test-footer">
+      <button class="btn btn-primary" id="btnNext" disabled>Next question</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" class="screen">
+    <h2>Your results</h2>
+
+    <div class="results-hero">
+      <div class="eyebrow">Estimated IQ</div>
+      <div class="dial-wrap" id="resultDial" style="margin-top:12px;"></div>
+      <div class="band-badge" id="bandBadge">&mdash;</div>
+      <div class="metrics-row">
+        <div class="metric"><div class="v" id="mScore">0/10</div><div class="l">Score</div></div>
+        <div class="metric"><div class="v" id="mTime">00:00</div><div class="l">Time</div></div>
+        <div class="metric"><div class="v" id="mAccuracy">0%</div><div class="l">Accuracy</div></div>
+      </div>
+    </div>
+
+    <div class="breakdown" id="breakdown"></div>
+
+    <div class="section-title">Past assessments</div>
+    <div class="history-list" id="historyList"></div>
+
+    <div class="results-footer">
+      <button class="btn btn-primary" id="btnRetake">Take test again</button>
+      <button class="btn btn-secondary hidden" id="btnClearHistory">Clear history</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Data ---------------- */
+const QUESTIONS = [
+  { text:"Which number should come next in the pattern? 37, 34, 31, 28", options:["25","26","24","27"], correct:0, category:"Mathematical Logic" },
+  { text:"Book is to Reading as Fork is to:", options:["Eating","Drawing","Writing","Stirring"], correct:0, category:"Verbal Analogies" },
+  { text:"Find the answer that best completes the analogy: People : Democracy :: Wealthy : ?", options:["Oligarchy","Plutocracy","Autocracy","Theocracy"], correct:1, category:"Verbal Analogies" },
+  { text:"If you rearrange the letters 'CIFAIPC', you would have the name of a(n):", options:["City","Animal","Ocean","River"], correct:2, category:"Spatial Reasoning" },
+  { text:"Which of the following is least like the others?", options:["Dog","Mouse","Lion","Snake","Elephant"], correct:3, category:"Pattern Recognition" },
+  { text:"A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", options:["$0.10","$0.05","$1.00","$0.15"], correct:1, category:"Mathematical Logic" },
+  { text:"Some months have 31 days. How many have 28?", options:["1","2","6","12"], correct:3, category:"Lateral Thinking" },
+  { text:"What is the next number in the sequence: 1, 1, 2, 3, 5, 8, 13, ?", options:["21","22","20","23"], correct:0, category:"Mathematical Logic" },
+  { text:"If it takes 5 machines 5 minutes to make 5 widgets, how long would it take 100 machines to make 100 widgets?", options:["100 minutes","50 minutes","5 minutes","10 minutes"], correct:2, category:"Logical Reasoning" },
+  { text:"Which word does not belong?", options:["Apple","Banana","Carrot","Tomato","Car"], correct:4, category:"Pattern Recognition" }
+];
+
+const LS_SESSION = "cogiq_active_session";
+const LS_HISTORY  = "cogiq_history";
+
+/* ---------------- State ---------------- */
+let state = {
+  currentIndex: 0,
+  score: 0,
+  answers: [], // {selected, correct, category}
+  timeElapsed: 0,
+  selected: null,
+  active: false
+};
+let timerHandle = null;
+
+/* ---------------- Helpers ---------------- */
+function fmtTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+}
+function saveSession(){
+  localStorage.setItem(LS_SESSION, JSON.stringify({
+    currentIndex: state.currentIndex,
+    score: state.score,
+    answers: state.answers,
+    timeElapsed: state.timeElapsed
+  }));
+}
+function clearSession(){ localStorage.removeItem(LS_SESSION); }
+function loadSession(){
+  try{ return JSON.parse(localStorage.getItem(LS_SESSION)); }catch(e){ return null; }
+}
+function getHistory(){
+  try{ return JSON.parse(localStorage.getItem(LS_HISTORY)) || []; }catch(e){ return []; }
+}
+function pushHistory(entry){
+  const h = getHistory();
+  h.unshift(entry);
+  localStorage.setItem(LS_HISTORY, JSON.stringify(h.slice(0,50)));
+}
+
+// Same formula as the original app: mean = n/2, sd = n/4, z-score -> 100 +/- 15,
+// plus a time bonus of up to +/-5, clamped to [40,160].
+function calcIQ(score, timeElapsed){
+  const n = QUESTIONS.length;
+  const mean = n/2.0;
+  const sd = n/4.0;
+  const z = (score - mean) / sd;
+  const base = 100 + 15*z;
+  const timeExpected = n * 15;
+  const diff = timeExpected - timeElapsed;
+  const bonus = Math.max(-5, Math.min(5, diff/30));
+  return Math.max(40, Math.min(160, Math.trunc(base + bonus)));
+}
+function bandFor(iq){
+  if(iq >= 130) return {label:"Very Superior", color:"var(--teal)"};
+  if(iq >= 120) return {label:"Superior", color:"var(--teal)"};
+  if(iq >= 110) return {label:"High Average", color:"var(--accent)"};
+  if(iq >= 90)  return {label:"Average", color:"var(--accent)"};
+  if(iq >= 80)  return {label:"Low Average", color:"var(--amber)"};
+  return {label:"Below Average", color:"var(--rose)"};
+}
+
+/* ---------------- Dial rendering (signature element) ---------------- */
+// Instrument-style arc gauge, sweep 135deg -> 405deg (270deg total), range 40-160.
+function polar(cx,cy,r,angDeg){
+  const a = (angDeg-90) * Math.PI/180;
+  return { x: cx + r*Math.cos(a), y: cy + r*Math.sin(a) };
+}
+function arcPath(cx,cy,r,a0,a1){
+  const s = polar(cx,cy,r,a0), e = polar(cx,cy,r,a1);
+  const large = (a1-a0) % 360 > 180 ? 1 : 0;
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
+}
+function renderDial(container, value, animate){
+  const size = 220, cx = 110, cy = 116, r = 82;
+  const startA = 135, endA = 405;
+  const minV = 40, maxV = 160;
+  const frac = (Math.max(minV,Math.min(maxV,value)) - minV) / (maxV-minV);
+  const needleAngle = startA + (endA-startA)*frac;
+
+  let ticks = "";
+  for(let i=0;i<=8;i++){
+    const a = startA + (endA-startA)*i/8;
+    const p1 = polar(cx,cy,r+8,a);
+    const p2 = polar(cx,cy,r+16,a);
+    ticks += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#565F72" stroke-width="1.4"/>`;
+  }
+
+  container.innerHTML = `
+    <svg viewBox="0 0 220 232">
+      <defs>
+        <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#F5A623"/>
+          <stop offset="50%" stop-color="#7C9EFF"/>
+          <stop offset="100%" stop-color="#34D399"/>
+        </linearGradient>
+      </defs>
+      <path d="${arcPath(cx,cy,r,startA,endA)}" fill="none" stroke="#1B212C" stroke-width="12" stroke-linecap="round"/>
+      <path d="${arcPath(cx,cy,r,startA,endA)}" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+      ${ticks}
+      <g class="dial-needle" style="transform:rotate(${animate? startA : needleAngle}deg)">
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r+18}" stroke="#7C9EFF" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <circle cx="${cx}" cy="${cy}" r="7" fill="#7C9EFF"/>
+      <circle cx="${cx}" cy="${cy}" r="3.2" fill="#0B0E14"/>
+    </svg>
+    <div class="dial-center-label">
+      <div class="dial-value">${animate? "" : value}</div>
+      <div class="dial-caption">${animate? "Awaiting result" : "Estimated IQ"}</div>
+    </div>`;
+
+  if(animate){
+    const needle = container.querySelector(".dial-needle");
+    requestAnimationFrame(()=>{
+      setTimeout(()=>{ needle.style.transform = `rotate(${needleAngle}deg)`; },50);
+    });
+  }
+}
+
+/* ---------------- Screen switching ---------------- */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ---------------- Welcome ---------------- */
+function initWelcome(){
+  renderDial(document.getElementById("heroDial"), 100, false);
+  const session = loadSession();
+  const btnResume = document.getElementById("btnResume");
+  const btnStart = document.getElementById("btnStart");
+  const btnStartNew = document.getElementById("btnStartNew");
+
+  if(session){
+    btnResume.style.display = "flex";
+    btnStart.textContent = "Begin assessment";
+    btnStart.classList.add("hidden");
+    btnStartNew.classList.remove("hidden");
+  } else {
+    btnResume.style.display = "none";
+    btnStart.classList.remove("hidden");
+    btnStartNew.classList.add("hidden");
+  }
+}
+document.getElementById("btnStart").addEventListener("click", ()=> startTest(false));
+document.getElementById("btnStartNew").addEventListener("click", ()=> startTest(true));
+document.getElementById("btnResume").addEventListener("click", resumeTest);
+
+function startTest(fromExisting){
+  clearSession();
+  state = { currentIndex:0, score:0, answers:[], timeElapsed:0, selected:null, active:true };
+  showScreen("screen-test");
+  renderQuestion();
+  startTimer();
+}
+function resumeTest(){
+  const session = loadSession();
+  if(session){
+    state = { currentIndex: session.currentIndex, score: session.score, answers: session.answers || [], timeElapsed: session.timeElapsed, selected:null, active:true };
+  } else {
+    state = { currentIndex:0, score:0, answers:[], timeElapsed:0, selected:null, active:true };
+  }
+  showScreen("screen-test");
+  renderQuestion();
+  startTimer();
+}
+
+/* ---------------- Test ---------------- */
+function startTimer(){
+  clearInterval(timerHandle);
+  timerHandle = setInterval(()=>{
+    if(!state.active) return;
+    state.timeElapsed += 1;
+    document.getElementById("timerPill").textContent = fmtTime(state.timeElapsed);
+  },1000);
+}
+function renderQuestion(){
+  const q = QUESTIONS[state.currentIndex];
+  document.getElementById("qCount").textContent = `Question ${state.currentIndex+1}/${QUESTIONS.length}`;
+  document.getElementById("timerPill").textContent = fmtTime(state.timeElapsed);
+  document.getElementById("progressFill").style.width = ((state.currentIndex+1)/QUESTIONS.length*100) + "%";
+  document.getElementById("catTag").textContent = q.category;
+  document.getElementById("qText").textContent = q.text;
+
+  const list = document.getElementById("optionsList");
+  list.innerHTML = "";
+  const letters = ["A","B","C","D","E"];
+  q.options.forEach((opt, idx)=>{
+    const el = document.createElement("button");
+    el.className = "option";
+    el.innerHTML = `<span class="marker">${letters[idx]}</span><span>${opt}</span>`;
+    el.addEventListener("click", ()=> selectOption(idx));
+    list.appendChild(el);
+  });
+  state.selected = null;
+  document.getElementById("btnNext").disabled = true;
+  document.getElementById("btnNext").textContent = (state.currentIndex === QUESTIONS.length-1) ? "Finish assessment" : "Next question";
+}
+function selectOption(idx){
+  state.selected = idx;
+  document.querySelectorAll(".option").forEach((el,i)=>{
+    el.classList.toggle("selected", i===idx);
+  });
+  document.getElementById("btnNext").disabled = false;
+}
+document.getElementById("btnNext").addEventListener("click", ()=>{
+  if(state.selected === null) return;
+  const q = QUESTIONS[state.currentIndex];
+  const isCorrect = state.selected === q.correct;
+  if(isCorrect) state.score += 1;
+  state.answers.push({ category: q.category, correct: isCorrect });
+
+  if(state.currentIndex < QUESTIONS.length-1){
+    state.currentIndex += 1;
+    saveSession();
+    renderQuestion();
+  } else {
+    finishTest();
+  }
+});
+document.getElementById("btnPause").addEventListener("click", ()=>{
+  state.active = false;
+  clearInterval(timerHandle);
+  saveSession();
+  showScreen("screen-welcome");
+  initWelcome();
+});
+
+function finishTest(){
+  state.active = false;
+  clearInterval(timerHandle);
+  clearSession();
+  const iq = calcIQ(state.score, state.timeElapsed);
+  pushHistory({
+    score: state.score,
+    total: QUESTIONS.length,
+    time: state.timeElapsed,
+    iq: iq,
+    answers: state.answers,
+    ts: Date.now()
+  });
+  renderResults({ score: state.score, time: state.timeElapsed, iq, answers: state.answers, live:true });
+  showScreen("screen-results");
+}
+
+/* ---------------- Results ---------------- */
+function renderResults(data){
+  renderDial(document.getElementById("resultDial"), data.iq, true);
+  const band = bandFor(data.iq);
+  const badge = document.getElementById("bandBadge");
+  badge.textContent = band.label;
+  badge.style.color = band.color;
+  badge.style.background = "color-mix(in srgb, " + band.color + " 16%, transparent)";
+  badge.style.border = "1px solid " + band.color;
+
+  document.getElementById("mScore").textContent = `${data.score}/${QUESTIONS.length}`;
+  document.getElementById("mTime").textContent = fmtTime(data.time);
+  document.getElementById("mAccuracy").textContent = Math.round(data.score/QUESTIONS.length*100) + "%";
+
+  // Category breakdown
+  const byCat = {};
+  (data.answers||[]).forEach(a=>{
+    byCat[a.category] = byCat[a.category] || {correct:0, total:0};
+    byCat[a.category].total += 1;
+    if(a.correct) byCat[a.category].correct += 1;
+  });
+  const bd = document.getElementById("breakdown");
+  const cats = Object.keys(byCat);
+  bd.innerHTML = cats.length ? cats.map(cat=>{
+    const c = byCat[cat];
+    const pct = Math.round(c.correct/c.total*100);
+    return `<div class="breakdown-row">
+      <div class="cat">${cat}</div>
+      <div class="breakdown-bar"><i style="width:${pct}%"></i></div>
+      <div class="frac">${c.correct}/${c.total}</div>
+    </div>`;
+  }).join("") : "";
+
+  renderHistory();
+}
+
+function renderHistory(){
+  const history = getHistory();
+  const list = document.getElementById("historyList");
+  const clearBtn = document.getElementById("btnClearHistory");
+  if(!history.length){
+    list.innerHTML = `<div class="empty-hist">No past assessments yet &mdash; this is your first.</div>`;
+    clearBtn.classList.add("hidden");
+    return;
+  }
+  clearBtn.classList.remove("hidden");
+  list.innerHTML = history.map(h=>{
+    const d = new Date(h.ts);
+    const dateStr = d.toLocaleDateString(undefined,{month:"short", day:"2-digit"}) + ", " + d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+    return `<div class="history-row">
+      <div>
+        <div class="hiq">IQ ${h.iq}</div>
+        <div class="hdate">${dateStr}</div>
+      </div>
+      <div class="hscore">${h.score}/${h.total}</div>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("btnRetake").addEventListener("click", ()=> startTest(true));
+document.getElementById("btnClearHistory").addEventListener("click", ()=>{
+  if(confirm("Clear all past assessment history? This can't be undone.")){
+    localStorage.removeItem(LS_HISTORY);
+    renderHistory();
+  }
+});
+
+/* ---------------- Boot ---------------- */
+initWelcome();
+
+// Register service worker for offline use
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+})();
+</script>
+</body>
+</html>
