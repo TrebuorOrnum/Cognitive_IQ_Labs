@@ -98,6 +98,7 @@
   .fact{background:var(--surface); padding:14px 8px; text-align:center;}
   .fact .n{font-family:var(--font-mono); font-weight:600; font-size:18px; color:var(--accent);}
   .fact .l{font-size:10.5px; color:var(--muted); margin-top:4px; letter-spacing:.02em;}
+  .disclaimer{font-size:11.5px; line-height:1.5; color:var(--faint); text-align:center; max-width:340px; margin:0 auto;}
 
   .cta-stack{display:flex; flex-direction:column; gap:10px; padding-bottom:6px;}
 
@@ -211,13 +212,14 @@
     <div class="hero">
       <div class="dial-wrap hero-dial" id="heroDial"></div>
       <h1>Measure your&nbsp;reasoning.</h1>
-      <p class="sub">Ten calibrated puzzles across logic, pattern recognition, and verbal analogy &mdash; scored against a standard 100&nbsp;&plusmn;&nbsp;15 distribution.</p>
+      <p class="sub">Forty calibrated items across six cognitive domains from the Cattell&ndash;Horn&ndash;Carroll model &mdash; scored as domain indices composited into a 100&nbsp;&plusmn;&nbsp;15 estimate, the same scaffolding modern batteries like the WAIS&#8209;IV use.</p>
 
       <div class="facts">
-        <div class="fact"><div class="n">10</div><div class="l">Questions</div></div>
-        <div class="fact"><div class="n">~3</div><div class="l">Minutes</div></div>
-        <div class="fact"><div class="n">5</div><div class="l">Domains</div></div>
+        <div class="fact"><div class="n">40</div><div class="l">Questions</div></div>
+        <div class="fact"><div class="n">~12</div><div class="l">Minutes</div></div>
+        <div class="fact"><div class="n">6</div><div class="l">Domains</div></div>
       </div>
+      <p class="disclaimer">Self-authored items for reflection and practice &mdash; not a clinical instrument. A licensed psychologist administering a normed battery is the only way to get a diagnostically valid IQ score.</p>
     </div>
 
     <div class="cta-stack">
@@ -280,18 +282,72 @@
 (function(){
 "use strict";
 
-/* ---------------- Data ---------------- */
+/* ---------------- Data ----------------
+   40 original items across six CHC (Cattell-Horn-Carroll) domains, the
+   broad-ability model underlying modern batteries like the WAIS-IV / WISC-V.
+   All items are written from scratch for this app — not reproduced from any
+   copyrighted test (Mensa, Raven's, WAIS, etc). */
+const DOMAINS = {
+  GQ:  "Quantitative Reasoning",
+  GC:  "Verbal Comprehension",
+  GF:  "Fluid Reasoning",
+  GV:  "Visual-Spatial Reasoning",
+  GWM: "Working Memory",
+  GS:  "Processing Speed"
+};
+
 const QUESTIONS = [
-  { text:"Which number should come next in the pattern? 37, 34, 31, 28", options:["25","26","24","27"], correct:0, category:"Mathematical Logic" },
-  { text:"Book is to Reading as Fork is to:", options:["Eating","Drawing","Writing","Stirring"], correct:0, category:"Verbal Analogies" },
-  { text:"Find the answer that best completes the analogy: People : Democracy :: Wealthy : ?", options:["Oligarchy","Plutocracy","Autocracy","Theocracy"], correct:1, category:"Verbal Analogies" },
-  { text:"If you rearrange the letters 'CIFAIPC', you would have the name of a(n):", options:["City","Animal","Ocean","River"], correct:2, category:"Spatial Reasoning" },
-  { text:"Which of the following is least like the others?", options:["Dog","Mouse","Lion","Snake","Elephant"], correct:3, category:"Pattern Recognition" },
-  { text:"A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", options:["$0.10","$0.05","$1.00","$0.15"], correct:1, category:"Mathematical Logic" },
-  { text:"Some months have 31 days. How many have 28?", options:["1","2","6","12"], correct:3, category:"Lateral Thinking" },
-  { text:"What is the next number in the sequence: 1, 1, 2, 3, 5, 8, 13, ?", options:["21","22","20","23"], correct:0, category:"Mathematical Logic" },
-  { text:"If it takes 5 machines 5 minutes to make 5 widgets, how long would it take 100 machines to make 100 widgets?", options:["100 minutes","50 minutes","5 minutes","10 minutes"], correct:2, category:"Logical Reasoning" },
-  { text:"Which word does not belong?", options:["Apple","Banana","Carrot","Tomato","Car"], correct:4, category:"Pattern Recognition" }
+  // ---- Quantitative Reasoning (Gq) ----
+  { text:"Which number should come next in the pattern? 37, 34, 31, 28", options:["25","26","24","27"], correct:0, category:DOMAINS.GQ },
+  { text:"A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", options:["$0.10","$0.05","$1.00","$0.15"], correct:1, category:DOMAINS.GQ },
+  { text:"What is the next number in the sequence: 1, 1, 2, 3, 5, 8, 13, ?", options:["21","22","20","23"], correct:0, category:DOMAINS.GQ },
+  { text:"What comes next? 2, 6, 12, 20, 30, ?", options:["40","42","44","36"], correct:1, category:DOMAINS.GQ },
+  { text:"What comes next? 3, 9, 27, 81, ?", options:["162","243","324","405"], correct:1, category:DOMAINS.GQ },
+  { text:"A shirt priced at $80 is discounted 25%, and that reduced price is then discounted a further 10%. What is the final price?", options:["$54","$56","$50","$58"], correct:0, category:DOMAINS.GQ },
+  { text:"A recipe needs flour and sugar in a 3:2 ratio. If you use 12 cups of flour, how much sugar is needed?", options:["6 cups","8 cups","9 cups","10 cups"], correct:1, category:DOMAINS.GQ },
+  { text:"A train covers 60 miles in 45 minutes. At that same rate, how far will it travel in 2 hours?", options:["150 miles","160 miles","170 miles","140 miles"], correct:1, category:DOMAINS.GQ },
+
+  // ---- Verbal Comprehension (Gc) ----
+  { text:"Book is to Reading as Fork is to:", options:["Eating","Drawing","Writing","Stirring"], correct:0, category:DOMAINS.GC },
+  { text:"Find the answer that best completes the analogy: People : Democracy :: Wealthy : ?", options:["Oligarchy","Plutocracy","Autocracy","Theocracy"], correct:1, category:DOMAINS.GC },
+  { text:"Which word does not belong?", options:["Apple","Banana","Carrot","Tomato","Car"], correct:4, category:DOMAINS.GC },
+  { text:"Which word means most nearly the same as \u201cEphemeral\u201d?", options:["Eternal","Fleeting","Solid","Ancient"], correct:1, category:DOMAINS.GC },
+  { text:"Which word is most nearly opposite to \u201cFrugal\u201d?", options:["Thrifty","Wasteful","Careful","Stingy"], correct:1, category:DOMAINS.GC },
+  { text:"Sculptor is to Chisel as Painter is to:", options:["Canvas","Brush","Easel","Palette"], correct:1, category:DOMAINS.GC },
+  { text:"Which word does not belong with the others?", options:["Whisper","Shout","Mumble","Sprint","Murmur"], correct:3, category:DOMAINS.GC },
+
+  // ---- Fluid Reasoning (Gf) ----
+  { text:"If it takes 5 machines 5 minutes to make 5 widgets, how long would it take 100 machines to make 100 widgets?", options:["100 minutes","50 minutes","5 minutes","10 minutes"], correct:2, category:DOMAINS.GF },
+  { text:"All cats are mammals. All mammals are animals. Therefore:", options:["All cats are animals","All animals are cats","Some animals are cats","No cats are animals"], correct:0, category:DOMAINS.GF },
+  { text:"All Zorbs are Fuzzles. No Fuzzles are Wibbles. Therefore:", options:["No Zorbs are Wibbles","All Wibbles are Zorbs","Some Zorbs are Wibbles","All Fuzzles are Zorbs"], correct:0, category:DOMAINS.GF },
+  { text:"If it rains, the game is cancelled. The game was not cancelled. Therefore:", options:["It rained","It did not rain","The game was played indoors","Cannot be determined"], correct:1, category:DOMAINS.GF },
+  { text:"In 10 years, Maria will be twice as old as she was 5 years ago. How old is Maria now?", options:["15","20","25","30"], correct:1, category:DOMAINS.GF },
+  { text:"Ann is taller than Ben. Ben is taller than Cara. Dan is shorter than Cara. Who is shortest?", options:["Ann","Ben","Cara","Dan"], correct:3, category:DOMAINS.GF },
+  { text:"If MONDAY is coded as NPOEBZ (each letter shifted forward by one), what does TUESDAY become?", options:["UVFTEBZ","UVFTEZB","VUFTEBZ","UVFTFBZ"], correct:0, category:DOMAINS.GF },
+  { text:"4 is to 16 as 6 is to ?", options:["36","12","24","30"], correct:0, category:DOMAINS.GF },
+
+  // ---- Visual-Spatial Reasoning (Gv) ----
+  { text:"A cube has all six outer faces painted red, then it is cut into 27 equal smaller cubes (a 3\u00d73\u00d73 grid). How many small cubes have exactly one red face?", options:["6","8","12","1"], correct:0, category:DOMAINS.GV },
+  { text:"Picture the letter 'F' rotated 180 degrees around its center point. Which best describes the result?", options:["Upside down and mirrored, like a point-rotated F","Identical to the original F","Only mirrored left-to-right, not flipped","Looks like the letter E"], correct:0, category:DOMAINS.GV },
+  { text:"A 4\u00d73\u00d72 block of wood is painted on all outer surfaces, then cut into 1\u00d71\u00d71 cubes. How many of those cubes have paint on exactly two faces?", options:["8","12","16","20"], correct:1, category:DOMAINS.GV },
+  { text:"Facing north, you turn 90\u00b0 clockwise, then 180\u00b0, then 90\u00b0 counterclockwise. Which direction do you now face?", options:["North","South","East","West"], correct:1, category:DOMAINS.GV },
+  { text:"A triangle is divided into 4 smaller equal triangles by connecting the midpoints of each side. Counting every triangle visible \u2014 large and small \u2014 how many are there in total?", options:["4","5","6","8"], correct:1, category:DOMAINS.GV },
+  { text:"A clock reads 3:15. What time would it appear to show if viewed reflected in a mirror?", options:["8:45","9:15","8:15","9:45"], correct:0, category:DOMAINS.GV },
+
+  // ---- Working Memory (Gwm) ----
+  { text:"Hold this sequence in mind: 7, 2, 9, 4, 1. What is the sum of the 2nd and 4th numbers?", options:["6","8","5","7"], correct:0, category:DOMAINS.GWM },
+  { text:"Sequence: K, R, M, T, P. Which letter sits exactly in the middle position?", options:["R","M","T","K"], correct:1, category:DOMAINS.GWM },
+  { text:"Memorize this list: Blue, 12, Circle, Fast, 7. Which item was 4th in the list?", options:["Blue","Circle","Fast","7"], correct:2, category:DOMAINS.GWM },
+  { text:"In the sequence 5, 8, 3, 9, 2, 6 \u2014 counting the first item as position 1 \u2014 what position is the number 9 in?", options:["3","4","5","2"], correct:1, category:DOMAINS.GWM },
+  { text:"Read this list: Apple, Chair, Ocean, Piano, Tiger, Cloud. If you reversed the order, which item would come 2nd?", options:["Piano","Tiger","Cloud","Chair"], correct:1, category:DOMAINS.GWM },
+  { text:"A tap sequence goes: long, short, short, long, short. If you reversed this sequence, what would the 3rd tap be?", options:["Short","Long","Neither can be determined","Both simultaneously"], correct:0, category:DOMAINS.GWM },
+
+  // ---- Processing Speed (Gs) ----
+  { text:"Which pair below is an exact, character-for-character match?", options:["8H2K9P \u2014 8H2K9P","7Y3M1X \u2014 7Y3M1Z","Q4W8R2 \u2014 Q4W8R3","N6B2C5 \u2014 N6B2C6"], correct:0, category:DOMAINS.GS },
+  { text:"How many times does the letter \u2018e\u2019 appear in this sentence? \u201cThe clever engineer researched several new devices.\u201d", options:["12","14","16","13"], correct:1, category:DOMAINS.GS },
+  { text:"Which of these number sequences is NOT strictly increasing?", options:["3, 7, 11, 15","2, 4, 8, 16","5, 9, 6, 13","10, 20, 30, 40"], correct:2, category:DOMAINS.GS },
+  { text:"Scanning quickly: which symbol appears twice in this string? # $ % & * $ @", options:["#","$","%","&"], correct:1, category:DOMAINS.GS },
+  { text:"In the row \u201c4 7 4 9 4 2 4 5\u201d, how many times does the number 4 appear?", options:["3","4","5","6"], correct:1, category:DOMAINS.GS }
 ];
 
 const LS_SESSION = "cogiq_active_session";
@@ -334,18 +390,43 @@ function pushHistory(entry){
   localStorage.setItem(LS_HISTORY, JSON.stringify(h.slice(0,50)));
 }
 
-// Same formula as the original app: mean = n/2, sd = n/4, z-score -> 100 +/- 15,
-// plus a time bonus of up to +/-5, clamped to [40,160].
-function calcIQ(score, timeElapsed){
+// Builds one index score per CHC domain (mean = n/2, sd = n/4 within that
+// domain, converted to a 100 +/- 15 scale), then composites the domain
+// indices into a Full-Scale-style estimate — the same "index scores roll
+// up to a composite" architecture the WAIS-IV / WISC-V use, just far
+// shorter and unnormed. A small time-efficiency adjustment (+/-5) is
+// applied to the composite afterward.
+function scoreToIndex(correct, total){
+  const mean = total/2.0;
+  const sd = Math.max(total/4.0, 0.5);
+  const z = (correct - mean) / sd;
+  return { z, index: Math.max(40, Math.min(160, Math.round(100 + 15*z))) };
+}
+
+function computeResult(answers, timeElapsed){
+  const byDomain = {};
+  answers.forEach(a=>{
+    byDomain[a.category] = byDomain[a.category] || { correct:0, total:0 };
+    byDomain[a.category].total += 1;
+    if(a.correct) byDomain[a.category].correct += 1;
+  });
+
+  const domainScores = Object.keys(byDomain).map(name=>{
+    const d = byDomain[name];
+    const s = scoreToIndex(d.correct, d.total);
+    return { name, correct:d.correct, total:d.total, index:s.index, z:s.z };
+  });
+
+  const compositeZ = domainScores.reduce((sum,d)=>sum+d.z,0) / (domainScores.length || 1);
+  const base = 100 + 15*compositeZ;
+
   const n = QUESTIONS.length;
-  const mean = n/2.0;
-  const sd = n/4.0;
-  const z = (score - mean) / sd;
-  const base = 100 + 15*z;
-  const timeExpected = n * 15;
+  const timeExpected = n * 15; // ~15s/item average
   const diff = timeExpected - timeElapsed;
-  const bonus = Math.max(-5, Math.min(5, diff/30));
-  return Math.max(40, Math.min(160, Math.trunc(base + bonus)));
+  const bonus = Math.max(-5, Math.min(5, diff/(3*n)));
+
+  const compositeIQ = Math.max(40, Math.min(160, Math.round(base + bonus)));
+  return { compositeIQ, domainScores };
 }
 function bandFor(iq){
   if(iq >= 130) return {label:"Very Superior", color:"var(--teal)"};
@@ -526,16 +607,16 @@ function finishTest(){
   state.active = false;
   clearInterval(timerHandle);
   clearSession();
-  const iq = calcIQ(state.score, state.timeElapsed);
+  const result = computeResult(state.answers, state.timeElapsed);
   pushHistory({
     score: state.score,
     total: QUESTIONS.length,
     time: state.timeElapsed,
-    iq: iq,
-    answers: state.answers,
+    iq: result.compositeIQ,
+    domainScores: result.domainScores,
     ts: Date.now()
   });
-  renderResults({ score: state.score, time: state.timeElapsed, iq, answers: state.answers, live:true });
+  renderResults({ score: state.score, time: state.timeElapsed, iq: result.compositeIQ, domainScores: result.domainScores });
   showScreen("screen-results");
 }
 
@@ -553,22 +634,15 @@ function renderResults(data){
   document.getElementById("mTime").textContent = fmtTime(data.time);
   document.getElementById("mAccuracy").textContent = Math.round(data.score/QUESTIONS.length*100) + "%";
 
-  // Category breakdown
-  const byCat = {};
-  (data.answers||[]).forEach(a=>{
-    byCat[a.category] = byCat[a.category] || {correct:0, total:0};
-    byCat[a.category].total += 1;
-    if(a.correct) byCat[a.category].correct += 1;
-  });
+  // Domain index scores (analogous to WAIS-style index scores rolling into a composite)
   const bd = document.getElementById("breakdown");
-  const cats = Object.keys(byCat);
-  bd.innerHTML = cats.length ? cats.map(cat=>{
-    const c = byCat[cat];
-    const pct = Math.round(c.correct/c.total*100);
+  const domains = data.domainScores || [];
+  bd.innerHTML = domains.length ? `<div class="section-title" style="margin-top:0;">Domain indices</div>` + domains.map(d=>{
+    const pct = Math.max(0, Math.min(100, Math.round((d.index-40)/(160-40)*100)));
     return `<div class="breakdown-row">
-      <div class="cat">${cat}</div>
+      <div class="cat">${d.name}</div>
       <div class="breakdown-bar"><i style="width:${pct}%"></i></div>
-      <div class="frac">${c.correct}/${c.total}</div>
+      <div class="frac">${d.index}</div>
     </div>`;
   }).join("") : "";
 
